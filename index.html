@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
 <title>Our Little Garden</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌸%3C/text%3E%3C/svg%3E">
 <style>
@@ -17,11 +16,15 @@ body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman'
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 h1{font-weight:normal;font-size:clamp(1.7rem,6vw,2.4rem);text-align:center;margin:8px 0 2px}
 .sub{text-align:center;color:var(--mute);margin:0 0 18px;font-style:italic}
-.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+.tabs,.modes{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+.modes{margin-bottom:6px}
 .tab,.chip,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 18px}
 .tab.on,.chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
-.login{max-width:380px;margin:12vh auto 0}
+.login{max-width:380px;margin:8vh auto 0}
+.bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;font-size:.92rem;color:var(--mute);text-align:center}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 10px}
+.sep{border:none;border-top:1px solid var(--line);margin:18px 0 4px}
 .maker{display:grid;gap:18px;grid-template-columns:1fr}
 @media(min-width:700px){.maker{grid-template-columns:240px 1fr}}
 #preview{display:flex;justify-content:center;align-items:flex-end;min-height:260px}
@@ -61,19 +64,37 @@ textarea{min-height:120px;resize:vertical}
 
 <div class="wrap login" id="auth" hidden>
   <h1>Our Little Garden 🌸</h1>
-  <p class="sub">Just for the two of us.</p>
+  <p class="sub">A private garden of flowers and letters, just for two.</p>
   <div class="card">
+    <div class="modes"><button class="tab mode on" data-m="in">Sign in</button><button class="tab mode" data-m="up">Create account</button></div>
     <label class="l" for="email">Email</label><input id="email" type="email" autocomplete="username">
-    <label class="l" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <label class="l" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
     <button class="btn primary" id="login">Come in</button>
     <p class="hint err" id="autherr"></p>
+    <p class="hint" id="authmsg"></p>
   </div>
+</div>
+
+<div class="wrap login" id="setup" hidden>
+  <h1>Welcome 🌷</h1>
+  <p class="sub">Your garden is private to you and your partner.</p>
+  <div class="card">
+    <button class="btn primary" id="startG" style="margin-top:0">Start our garden</button>
+    <p class="hint">You'll get a code to give your partner.</p>
+    <hr class="sep">
+    <label class="l" for="code">Already have a code from your partner?</label>
+    <input id="code" placeholder="Invite code" maxlength="20" autocapitalize="characters" autocomplete="off">
+    <button class="btn primary" id="joinG">Join their garden</button>
+    <p class="hint err" id="setuperr"></p>
+  </div>
+  <div class="top"><button class="link" id="logout2">Sign out</button></div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <div class="top"><button class="link" id="logout">Sign out</button></div>
   <h1>Our Little Garden 🌸</h1>
   <p class="sub">Every flower we make carries a letter.</p>
+  <div class="card bar" id="bar"></div>
   <div class="tabs"><button class="tab on" data-t="make">Make a flower</button><button class="tab" data-t="garden">Our garden (<span id="count">0</span>)</button></div>
 
   <section id="make" class="card maker">
@@ -109,7 +130,9 @@ const TYPES={daisy:{n:12,rx:9,ry:30,d:30,cr:12,l:1},sunflower:{n:18,rx:8,ry:28,d
 const PET=['#f4a3b5','#e8556f','#ffffff','#ffd45e','#b99af0','#ff9f5a'];
 const CEN=['#f2b705','#7a4a21','#e8556f','#fff2c2'];
 let cur={type:'daisy',petal:PET[0],center:CEN[0]};
-let me=null,garden=[],timer=null;
+let me=null,gid=null,garden=[],members=1,code='',timer=null,inited=false,mode='in';
+
+function screen(n){['auth','setup','app'].forEach(s=>{$('#'+s).hidden=s!==n})}
 
 /* ---------- flowers ---------- */
 function tulip(f){
@@ -117,7 +140,7 @@ function tulip(f){
   return `<svg viewBox="0 0 200 280" aria-hidden="true"><path d="M100 272 C97 220 103 170 100 126" stroke="#5a9a5b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M100 270 C58 252 38 200 52 148 C80 178 98 220 100 270 Z" fill="#5fae62" stroke="rgba(0,0,0,.18)"/><path d="M100 262 C142 244 162 206 150 168 C124 190 104 224 100 262 Z" fill="#72bb72" stroke="rgba(0,0,0,.18)"/><path d="M100 22 C78 48 72 96 100 134 C128 96 122 48 100 22 Z" fill="${c}" ${k}/><path d="M100 22 C78 48 72 96 100 134 C128 96 122 48 100 22 Z" fill="#000" opacity=".14"/><path d="M100 132 C64 126 50 90 58 44 C76 56 92 74 100 104 Z" fill="${c}" ${k}/><path d="M100 132 C136 126 150 90 142 44 C124 56 108 74 100 104 Z" fill="${c}" ${k}/><path d="M98 124 C80 112 68 88 64 62" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M102 124 C120 112 132 88 136 62" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="136" rx="9" ry="5" fill="#5fae62"/></svg>`;
 }
 function svg(f){
-  if(!TYPES[f.type])f={type:'daisy',petal:PET[0],center:CEN[0]};
+  if(!f||!TYPES[f.type])f={type:'daisy',petal:PET[0],center:CEN[0]};
   if(f.type==='tulip')return tulip(f);
   const t=TYPES[f.type];let p='';
   for(let l=0;l<t.l;l++){const s=1-l*.28;
@@ -125,7 +148,6 @@ function svg(f){
       p+=`<ellipse cx="100" cy="${90-t.d*s}" rx="${t.rx*s}" ry="${t.ry*s}" fill="${f.petal}" stroke="rgba(0,0,0,.2)" stroke-width="1" transform="rotate(${a} 100 90)"/>`}}
   return `<svg viewBox="0 0 200 280" aria-hidden="true"><path d="M100 100 C96 160 104 210 100 272" stroke="#5a9a5b" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="190" rx="22" ry="9" fill="#6fb36f" transform="rotate(-30 78 190)"/><ellipse cx="124" cy="215" rx="22" ry="9" fill="#6fb36f" transform="rotate(30 124 215)"/>${p}<circle cx="100" cy="90" r="${t.cr}" fill="${f.center}" stroke="rgba(0,0,0,.25)"/></svg>`;
 }
-
 function drawControls(){
   $('#preview').innerHTML=svg(cur);$('#cwrap').hidden=cur.type==='tulip';
   $('#types').innerHTML=Object.keys(TYPES).map(k=>`<button class="chip ${cur.type===k?'on':''}" data-k="type" data-v="${k}">${k}</button>`).join('');
@@ -138,38 +160,93 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- auth ---------- */
-async function doLogin(){
-  $('#autherr').textContent='';
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;
+  document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b));
+  $('#login').textContent=mode==='up'?'Create account':'Come in';
+  $('#pw').autocomplete=mode==='up'?'new-password':'current-password';
+  $('#autherr').textContent='';$('#authmsg').textContent='';
+});
+async function doAuth(){
+  const email=$('#email').value.trim(),password=$('#pw').value;
+  $('#autherr').textContent='';$('#authmsg').textContent='';
+  if(!email||!password){$('#autherr').textContent='Please enter your email and password.';return}
   const btn=$('#login');btn.disabled=true;
-  const {error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#pw').value});
+  if(mode==='up'){
+    const {data,error}=await sb.auth.signUp({email,password});
+    if(error)$('#autherr').textContent=error.message;
+    else if(!data.session)$('#authmsg').textContent='Check your email to confirm your account, then sign in.';
+  }else{
+    const {error}=await sb.auth.signInWithPassword({email,password});
+    if(error)$('#autherr').textContent='That email or password did not work.';
+  }
   btn.disabled=false;
-  if(error)$('#autherr').textContent='That email or password did not work.';
 }
-$('#login').addEventListener('click',doLogin);
-$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('#login').addEventListener('click',doAuth);
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth()});
 $('#logout').addEventListener('click',()=>sb.auth.signOut());
+$('#logout2').addEventListener('click',()=>sb.auth.signOut());
 
 function setUser(u){
-  const same=(u&&me&&u.id===me.id)||(!u&&!me&&$('#auth').hidden===false);
-  if(same)return;
-  me=u||null;
-  $('#auth').hidden=!!me;$('#app').hidden=!me;
-  clearInterval(timer);
-  if(me){
-    try{$('#from').value=localStorage.getItem('gardenName')||''}catch(e){}
-    check();load();timer=setInterval(load,30000);
-  }else{garden=[];renderGarden()}
+  const id=u?u.id:null,prev=me?me.id:null;
+  if(inited&&id===prev)return;
+  inited=true;me=u||null;clearInterval(timer);
+  if(!me){gid=null;garden=[];screen('auth');return}
+  enter();
 }
 sb.auth.getSession().then(({data})=>setUser(data.session&&data.session.user));
 sb.auth.onAuthStateChange((_e,s)=>setUser(s&&s.user));
 
-/* ---------- data ---------- */
+/* ---------- gardens ---------- */
+async function enter(){
+  const {data,error}=await sb.from('garden_members').select('garden_id').eq('user_id',me.id).maybeSingle();
+  if(error){screen('setup');$('#setuperr').textContent='Could not load your garden: '+error.message;return}
+  gid=data?data.garden_id:null;
+  if(!gid){screen('setup');return}
+  screen('app');
+  try{const n=localStorage.getItem('gardenName');if(n&&!$('#from').value)$('#from').value=n}catch(e){}
+  check();
+  await Promise.all([load(),loadInfo()]);
+  clearInterval(timer);timer=setInterval(()=>{load();loadInfo()},30000);
+}
+$('#startG').addEventListener('click',async()=>{
+  $('#setuperr').textContent='';$('#startG').disabled=true;
+  const {error}=await sb.rpc('create_garden');
+  $('#startG').disabled=false;
+  if(error){$('#setuperr').textContent=error.message;return}
+  enter();
+});
+$('#joinG').addEventListener('click',async()=>{
+  $('#setuperr').textContent='';
+  const c=$('#code').value.trim();
+  if(!c){$('#setuperr').textContent='Please enter the code your partner gave you.';return}
+  $('#joinG').disabled=true;
+  const {error}=await sb.rpc('join_garden',{code:c});
+  $('#joinG').disabled=false;
+  if(error){$('#setuperr').textContent=error.message;return}
+  enter();
+});
+async function loadInfo(){
+  const g=await sb.from('gardens').select('invite_code').eq('id',gid).maybeSingle();
+  const m=await sb.from('garden_members').select('user_id',{count:'exact',head:true}).eq('garden_id',gid);
+  code=g.data?g.data.invite_code:'';members=m.count||1;renderBar();
+}
+function renderBar(){
+  const b=$('#bar');b.innerHTML='';
+  if(members>=2){b.textContent='💞 Your garden is shared with your partner.';return}
+  const t=document.createElement('span');t.textContent='Invite your partner with this code:';
+  const c=document.createElement('span');c.className='code';c.textContent=code;
+  const k=document.createElement('button');k.className='btn';k.textContent='Copy';k.style.padding='4px 14px';
+  k.onclick=async()=>{try{await navigator.clipboard.writeText(code);k.textContent='Copied'}catch(e){}};
+  b.append(t,c,k);
+}
+
+/* ---------- flowers ---------- */
 async function load(){
-  const {data,error}=await sb.from('flowers').select('*').order('created_at',{ascending:false});
+  const {data,error}=await sb.from('flowers').select('*').eq('garden_id',gid).order('created_at',{ascending:false});
   if(error){$('#note').textContent='Could not load the garden: '+(error.message||error.code||'unknown error');return}
   garden=data;renderGarden();
 }
-
 function check(){$('#plant').disabled=!($('#from').value.trim()&&$('#letter').value.trim())}
 $('#from').addEventListener('input',check);
 $('#letter').addEventListener('input',check);
@@ -178,7 +255,7 @@ $('#plant').addEventListener('click',async()=>{
   const from=$('#from').value.trim(),letter=$('#letter').value.trim();
   $('#note').textContent='';$('#plant').disabled=true;
   const {error}=await sb.from('flowers').insert({
-    from_name:from,letter,flower:{...cur},
+    garden_id:gid,from_name:from,letter,flower:{...cur},
     date_label:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
   });
   if(error){$('#note').textContent='Could not plant this flower: '+(error.message||error.code||'unknown error');check();return}
@@ -230,11 +307,11 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.target.class
 
 function show(t){
   $('#make').hidden=t!=='make';$('#garden').hidden=t!=='garden';
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  if(t==='garden')load();
+  document.querySelectorAll('.tab[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='garden'&&gid)load();
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
-window.addEventListener('focus',()=>{if(me)load()});
+document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
+window.addEventListener('focus',()=>{if(me&&gid){load();loadInfo()}});
 
 drawControls();
 </script>
