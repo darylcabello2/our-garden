@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Our Little Garden</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌸%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#fff6f3;--card:#ffffff;--ink:#4a3340;--mute:#8d7380;--acc:#d9617f;--accink:#fff;--line:#f0d9d9;--paper:#fffdf6;--paperink:#4a3340;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1620;--card:#2a1f2d;--ink:#f6e6ec;--mute:#b79ca9;--acc:#ec7f9c;--accink:#2a1020;--line:#43324a;--paper:#f7efe2;--paperink:#3d2a35;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1e1620;--card:#2a1f2d;--ink:#f6e6ec;--mute:#b79ca9;--acc:#ec7f9c;--accink:#2a1020;--line:#43324a;--paper:#f7efe2;--paperink:#3d2a35;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-weight:normal;font-size:clamp(1.7rem,6vw,2.4rem);text-align:center;margin:8px 0 2px}
+.sub{text-align:center;color:var(--mute);margin:0 0 18px;font-style:italic}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+.tab,.chip,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 18px}
+.tab.on,.chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.login{max-width:380px;margin:12vh auto 0}
+.maker{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:700px){.maker{grid-template-columns:240px 1fr}}
+#preview{display:flex;justify-content:center;align-items:flex-end;min-height:260px}
+#preview svg,.mini svg{width:100%;max-width:210px;height:auto;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+label.l{display:block;font-size:.85rem;color:var(--mute);margin:12px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 14px;font-size:.92rem}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw.on{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:120px;resize:vertical}
+.btn.primary{background:var(--acc);color:var(--accink);border-color:var(--acc);width:100%;margin-top:14px;padding:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:.85rem;color:var(--mute);margin:8px 0 0;text-align:center}
+.err{color:#d23b52}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pot{cursor:pointer;text-align:center;padding:12px 8px;border:1px solid var(--line);background:var(--card);border-radius:18px;font:inherit;color:var(--ink)}
+.mini{display:flex;justify-content:center}
+.mini svg{max-width:110px;animation-duration:5s}
+.pot small{display:block;color:var(--mute);margin-top:4px}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.modal{position:fixed;inset:0;background:rgba(20,10,20,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.sheet{background:var(--card);border-radius:20px;max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:20px;text-align:center}
+.env{font-size:4rem;background:none;border:none;cursor:pointer;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.paper{background:var(--paper);color:var(--paperink);text-align:left;border-radius:6px;padding:20px 18px;margin-top:10px;white-space:pre-wrap;line-height:1.6;animation:rise .6s ease both;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.sig{margin-top:14px;text-align:right;font-style:italic}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.top{display:flex;justify-content:flex-end}
+.link{background:none;border:none;color:var(--mute);font:inherit;cursor:pointer;text-decoration:underline;padding:4px}
+</style>
+</head>
+<body>
+
+<div class="wrap login" id="auth" hidden>
+  <h1>Our Little Garden 🌸</h1>
+  <p class="sub">Just for the two of us.</p>
+  <div class="card">
+    <label class="l" for="email">Email</label><input id="email" type="email" autocomplete="username">
+    <label class="l" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn primary" id="login">Come in</button>
+    <p class="hint err" id="autherr"></p>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="top"><button class="link" id="logout">Sign out</button></div>
+  <h1>Our Little Garden 🌸</h1>
+  <p class="sub">Every flower we make carries a letter.</p>
+  <div class="tabs"><button class="tab on" data-t="make">Make a flower</button><button class="tab" data-t="garden">Our garden (<span id="count">0</span>)</button></div>
+
+  <section id="make" class="card maker">
+    <div id="preview"></div>
+    <div>
+      <label class="l">Flower</label><div class="row" id="types"></div>
+      <label class="l">Petals</label><div class="row" id="petals"></div>
+      <div id="cwrap"><label class="l">Center</label><div class="row" id="centers"></div></div>
+      <label class="l" for="from">From</label><input id="from" maxlength="30" placeholder="Your name">
+      <label class="l" for="letter">Your letter</label><textarea id="letter" maxlength="1500" placeholder="Write something from the heart..."></textarea>
+      <button class="btn primary" id="plant" disabled>Plant this flower 🌱</button>
+      <p class="hint">A flower can only be planted once its letter is written.</p>
+      <p class="hint err" id="note"></p>
+    </div>
+  </section>
+
+  <section id="garden" hidden>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">The garden is empty. Make the first flower together.</div>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://ovvrmkppvxlyopifinis.supabase.co';
+const SUPABASE_KEY='sb_publishable_FHejF9lpL1L7oSossUAYSQ_AzQ4PPyx';
+const $=s=>document.querySelector(s);
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const TYPES={daisy:{n:12,rx:9,ry:30,d:30,cr:12,l:1},sunflower:{n:18,rx:8,ry:28,d:28,cr:24,l:1},tulip:{n:5,rx:18,ry:36,d:24,cr:7,l:1},rose:{n:8,rx:22,ry:22,d:17,cr:9,l:3}};
+const PET=['#f4a3b5','#e8556f','#ffffff','#ffd45e','#b99af0','#ff9f5a'];
+const CEN=['#f2b705','#7a4a21','#e8556f','#fff2c2'];
+let cur={type:'daisy',petal:PET[0],center:CEN[0]};
+let me=null,garden=[],timer=null;
+
+/* ---------- flowers ---------- */
+function tulip(f){
+  const c=f.petal,k='stroke="rgba(0,0,0,.22)" stroke-width="1.2" stroke-linejoin="round"';
+  return `<svg viewBox="0 0 200 280" aria-hidden="true"><path d="M100 272 C97 220 103 170 100 126" stroke="#5a9a5b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M100 270 C58 252 38 200 52 148 C80 178 98 220 100 270 Z" fill="#5fae62" stroke="rgba(0,0,0,.18)"/><path d="M100 262 C142 244 162 206 150 168 C124 190 104 224 100 262 Z" fill="#72bb72" stroke="rgba(0,0,0,.18)"/><path d="M100 22 C78 48 72 96 100 134 C128 96 122 48 100 22 Z" fill="${c}" ${k}/><path d="M100 22 C78 48 72 96 100 134 C128 96 122 48 100 22 Z" fill="#000" opacity=".14"/><path d="M100 132 C64 126 50 90 58 44 C76 56 92 74 100 104 Z" fill="${c}" ${k}/><path d="M100 132 C136 126 150 90 142 44 C124 56 108 74 100 104 Z" fill="${c}" ${k}/><path d="M98 124 C80 112 68 88 64 62" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M102 124 C120 112 132 88 136 62" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="136" rx="9" ry="5" fill="#5fae62"/></svg>`;
+}
+function svg(f){
+  if(!TYPES[f.type])f={type:'daisy',petal:PET[0],center:CEN[0]};
+  if(f.type==='tulip')return tulip(f);
+  const t=TYPES[f.type];let p='';
+  for(let l=0;l<t.l;l++){const s=1-l*.28;
+    for(let i=0;i<t.n;i++){const a=360/t.n*i+l*(180/t.n);
+      p+=`<ellipse cx="100" cy="${90-t.d*s}" rx="${t.rx*s}" ry="${t.ry*s}" fill="${f.petal}" stroke="rgba(0,0,0,.2)" stroke-width="1" transform="rotate(${a} 100 90)"/>`}}
+  return `<svg viewBox="0 0 200 280" aria-hidden="true"><path d="M100 100 C96 160 104 210 100 272" stroke="#5a9a5b" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="190" rx="22" ry="9" fill="#6fb36f" transform="rotate(-30 78 190)"/><ellipse cx="124" cy="215" rx="22" ry="9" fill="#6fb36f" transform="rotate(30 124 215)"/>${p}<circle cx="100" cy="90" r="${t.cr}" fill="${f.center}" stroke="rgba(0,0,0,.25)"/></svg>`;
+}
+
+function drawControls(){
+  $('#preview').innerHTML=svg(cur);$('#cwrap').hidden=cur.type==='tulip';
+  $('#types').innerHTML=Object.keys(TYPES).map(k=>`<button class="chip ${cur.type===k?'on':''}" data-k="type" data-v="${k}">${k}</button>`).join('');
+  $('#petals').innerHTML=PET.map(c=>`<button class="sw ${cur.petal===c?'on':''}" style="background:${c}" data-k="petal" data-v="${c}" aria-label="petal color"></button>`).join('');
+  $('#centers').innerHTML=CEN.map(c=>`<button class="sw ${cur.center===c?'on':''}" style="background:${c}" data-k="center" data-v="${c}" aria-label="center color"></button>`).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');
+  if(b){cur[b.dataset.k]=b.dataset.v;drawControls()}
+});
+
+/* ---------- auth ---------- */
+async function doLogin(){
+  $('#autherr').textContent='';
+  const btn=$('#login');btn.disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#pw').value});
+  btn.disabled=false;
+  if(error)$('#autherr').textContent='That email or password did not work.';
+}
+$('#login').addEventListener('click',doLogin);
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('#logout').addEventListener('click',()=>sb.auth.signOut());
+
+function setUser(u){
+  const same=(u&&me&&u.id===me.id)||(!u&&!me&&$('#auth').hidden===false);
+  if(same)return;
+  me=u||null;
+  $('#auth').hidden=!!me;$('#app').hidden=!me;
+  clearInterval(timer);
+  if(me){
+    try{$('#from').value=localStorage.getItem('gardenName')||''}catch(e){}
+    check();load();timer=setInterval(load,30000);
+  }else{garden=[];renderGarden()}
+}
+sb.auth.getSession().then(({data})=>setUser(data.session&&data.session.user));
+sb.auth.onAuthStateChange((_e,s)=>setUser(s&&s.user));
+
+/* ---------- data ---------- */
+async function load(){
+  const {data,error}=await sb.from('flowers').select('*').order('created_at',{ascending:false});
+  if(error){$('#note').textContent='Could not load the garden: '+(error.message||error.code||'unknown error');return}
+  garden=data;renderGarden();
+}
+
+function check(){$('#plant').disabled=!($('#from').value.trim()&&$('#letter').value.trim())}
+$('#from').addEventListener('input',check);
+$('#letter').addEventListener('input',check);
+
+$('#plant').addEventListener('click',async()=>{
+  const from=$('#from').value.trim(),letter=$('#letter').value.trim();
+  $('#note').textContent='';$('#plant').disabled=true;
+  const {error}=await sb.from('flowers').insert({
+    from_name:from,letter,flower:{...cur},
+    date_label:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
+  });
+  if(error){$('#note').textContent='Could not plant this flower: '+(error.message||error.code||'unknown error');check();return}
+  try{localStorage.setItem('gardenName',from)}catch(e){}
+  $('#letter').value='';check();await load();show('garden');
+});
+
+function renderGarden(){
+  $('#count').textContent=garden.length;
+  $('#empty').hidden=garden.length>0;
+  $('#grid').innerHTML='';
+  garden.forEach(g=>{
+    const b=document.createElement('button');b.className='pot';
+    b.innerHTML=`<div class="mini">${svg(g.flower)}</div><small></small>`;
+    b.querySelector('small').textContent=`from ${g.from_name} · ${g.date_label||''}`;
+    b.onclick=()=>openLetter(g);
+    $('#grid').appendChild(b);
+  });
+}
+
+function openLetter(g){
+  const s=$('#sheet');s.innerHTML='';
+  const e=document.createElement('button');e.className='env';e.textContent='💌';e.setAttribute('aria-label','Open letter');
+  const t=document.createElement('p');t.textContent='Tap to open';t.style.color='var(--mute)';
+  s.append(e,t);
+  e.onclick=()=>{
+    s.innerHTML='';
+    const m=document.createElement('div');m.className='mini';m.innerHTML=svg(g.flower);
+    const p=document.createElement('div');p.className='paper';p.textContent=g.letter;
+    const sig=document.createElement('div');sig.className='sig';sig.textContent='— '+g.from_name;
+    p.appendChild(sig);
+    const acts=document.createElement('div');acts.className='acts';
+    const c=document.createElement('button');c.className='btn';c.textContent='Close';c.onclick=()=>$('#modal').classList.remove('show');
+    acts.appendChild(c);
+    if(me&&g.author_id===me.id){
+      const d=document.createElement('button');d.className='btn';d.textContent='Remove';
+      d.onclick=async()=>{
+        if(!confirm('Remove this flower and its letter for good?'))return;
+        const {error}=await sb.from('flowers').delete().eq('id',g.id);
+        if(!error){$('#modal').classList.remove('show');load()}
+      };
+      acts.appendChild(d);
+    }
+    s.append(m,p,acts);
+  };
+  $('#modal').classList.add('show');
+}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.target.classList.remove('show')});
+
+function show(t){
+  $('#make').hidden=t!=='make';$('#garden').hidden=t!=='garden';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='garden')load();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+window.addEventListener('focus',()=>{if(me)load()});
+
+drawControls();
+</script>
+</body>
+</html>
